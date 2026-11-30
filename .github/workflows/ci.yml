@@ -6,11 +6,11 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
@@ -23,3 +23,16 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Verify desktop and mobile study workflows
         run: npm run test:browser
+      - name: Capture sample overview for visual inspection
+        run: |
+          DATA_DIR="$RUNNER_TEMP/atlas-layout" npm start > "$RUNNER_TEMP/atlas-ui.log" 2>&1 &
+          node --input-type=module <<'NODE'
+          import { chromium } from '@playwright/test';
+          const browser=await chromium.launch();
+          const page=await browser.newPage({viewport:{width:1280,height:850}});
+          for(let n=0;n<35;n++){try{if((await fetch('http://127.0.0.1:4173/api/health')).ok)break;}catch{} await new Promise(r=>setTimeout(r,300));}
+          await page.goto('http://127.0.0.1:4173'); await page.getByRole('heading',{name:'Revision overview'}).waitFor(); await page.evaluate(()=>document.fonts.ready);
+          const capture=await page.screenshot({type:'jpeg',quality:58});
+          console.log('ATLAS_VIEW_BYTES='+capture.toString('base64'));
+          await browser.close();
+          NODE

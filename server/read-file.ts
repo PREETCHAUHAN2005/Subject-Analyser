@@ -17,7 +17,7 @@ export async function readPages(bytes: Buffer, pdf: boolean): Promise<Page[]> {
     return sections.map((t,i) => ({page:i+1,text:t.trim()}));
   }
   if (!bytes.subarray(0,1024).includes(Buffer.from("%PDF-"))) throw new InputError(422,"This file does not contain a PDF header.");
-  const task = getDocument({ data:new Uint8Array(bytes),isEvalSupported:false,useSystemFonts:true,useWorkerFetch:false,disableFontFace:true });
+  const task = getDocument({ data:new Uint8Array(bytes),useSystemFonts:true,useWorkerFetch:false,disableFontFace:true });
   try {
     const doc = await task.promise;
     if (doc.numPages > maxPages) throw new InputError(422,"Split this PDF into files of 300 pages or fewer.");
