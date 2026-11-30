@@ -1,0 +1,34 @@
+{
+  "name": "paper-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local-first, source-grounded exam revision workspaces.",
+  "engines": {
+    "node": ">=24.12.0 <25"
+  },
+  "scripts": {
+    "dev": "tsx watch server/start.ts",
+    "build": "tsc --noEmit && vite build",
+    "start": "tsx server/start.ts --production",
+    "test": "tsx --test tests/*.test.ts",
+    "test:browser": "playwright test"
+  },
+  "dependencies": {
+    "express": "^5.2.1",
+    "lucide-react": "0.468.0",
+    "pdfjs-dist": "^5.4.449",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tsx": "^4.21.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0",
+    "@types/express": "^5.0.3",
+    "@types/node": "^24.10.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.0"
+  }
+}
