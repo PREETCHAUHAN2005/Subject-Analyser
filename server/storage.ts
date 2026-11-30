@@ -20,6 +20,7 @@ export class Store {
       PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL;
       CREATE TABLE IF NOT EXISTS subjects(
         id TEXT PRIMARY KEY, name TEXT NOT NULL, code TEXT NOT NULL, demo INTEGER DEFAULT 0, revision INTEGER DEFAULT 0);
+      CREATE UNIQUE INDEX IF NOT EXISTS single_sample ON subjects(demo) WHERE demo=1;
       CREATE TABLE IF NOT EXISTS documents(
         id INTEGER PRIMARY KEY AUTOINCREMENT, subject TEXT NOT NULL REFERENCES subjects(id) ON DELETE CASCADE,
         name TEXT NOT NULL, kind TEXT NOT NULL CHECK(kind IN ('notes','paper')), hash TEXT NOT NULL,
@@ -42,6 +43,7 @@ export class Store {
   one<T>(sql: string, ...args: SQLInputValue[]): T | undefined { return this.db.prepare(sql).get(...args) as unknown as T | undefined; }
   run(sql: string, ...args: SQLInputValue[]) { return this.db.prepare(sql).run(...args); }
   transaction<T>(work: () => T): T {
+    if (this.db.isTransaction) return work();
     this.db.exec("BEGIN IMMEDIATE");
     try { const result = work(); this.db.exec("COMMIT"); return result; }
     catch (error) { this.db.exec("ROLLBACK"); throw error; }
@@ -77,7 +79,7 @@ export class Store {
       WHERE d.subject=? ORDER BY d.year DESC,d.id DESC,q.page,q.id`,id);
     const totalPapers = documents.filter(d => d.kind === "paper").length;
     return { subject,documents,questions,totalPapers,reviewed:questions.filter(q => q.reviewed).length,
-      topics:rankTopics(questions,totalPapers),hosted };
+      topics:rankTopics(questions,totalPapers),hosted,revision:subject.revision };
   }
   invalidate(id: string) {
     this.run("UPDATE subjects SET revision=revision+1 WHERE id=?",id);

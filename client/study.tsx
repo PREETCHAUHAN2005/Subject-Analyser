@@ -17,7 +17,7 @@ export function Study({w,selected,onSource,onUpload}:{w:Workspace;selected:Quest
       if(n===seq.current)setResult(data);
     }catch(e){if(!ac.signal.aborted&&n===seq.current)setError(errorText(e));}finally{if(n===seq.current)setBusy(false);}
   }
-  useEffect(()=>{if(selected&&hasNotes)void run(selected.text,selected);return()=>{++seq.current;controller.current?.abort();};},[selected?.id,w.subject.id,hasNotes]);
+  useEffect(()=>{if(hasNotes){if(asked)void run(asked,choice?.text===asked?choice:null);else if(selected)void run(selected.text,selected);}else{setResult(null);}return()=>{++seq.current;controller.current?.abort();};},[selected?.id,w.subject.id,w.revision,hasNotes]);
   return <><PageTitle title="Study desk">Ask a revision question and trace each answer point back to a page in your notes.</PageTitle>
     {hasNotes?<><form className="ask-box" onSubmit={e=>{e.preventDefault();void run(question,choice);}}><label htmlFor="study-q"><BookOpenCheck size={19}/> Revision question</label><textarea id="study-q" required maxLength={1000} rows={2} placeholder="What would you like to revise?" value={question} onChange={e=>{setQuestion(e.target.value);setChoice(null);}}/>
     <div><span><span className="dot"/> Uses this subject’s notes</span><button className="btn primary" disabled={!question.trim()||busy}><Search size={15}/>{busy?"Finding evidence…":"Find answer"}</button></div></form>

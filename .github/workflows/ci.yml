@@ -6,7 +6,11 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v6
@@ -20,10 +24,13 @@ jobs:
       - name: Exercise extraction, ranking, citations and the held-out evaluation
         run: npm test
       - name: Install Chromium for the browser checks
+        if: runner.os == 'Linux'
         run: npx playwright install --with-deps chromium
       - name: Verify desktop and mobile study workflows
+        if: runner.os == 'Linux'
         run: npm run test:browser
       - name: Capture sample overview for visual inspection
+        if: runner.os == 'Linux' && !cancelled()
         run: |
           DATA_DIR="$RUNNER_TEMP/atlas-layout" npm start > "$RUNNER_TEMP/atlas-ui.log" 2>&1 &
           node --input-type=module <<'NODE'

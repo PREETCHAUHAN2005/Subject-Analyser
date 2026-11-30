@@ -26,16 +26,19 @@ export async function readPages(bytes: Buffer, pdf: boolean): Promise<Page[]> {
     for (let number=1; number<=doc.numPages; number++) {
       const page = await doc.getPage(number);
       const content = await page.getTextContent();
-      const lines: string[] = []; let line = ""; let y: number | null = null;
+      const lines: string[] = []; let line = ""; let y: number | null = null; let right: number | null = null;
+      const hasBodyText = content.items.some(i => "str" in i && i.str.trim().length > 3 && Math.abs(i.transform[0]) > Math.abs(i.transform[1]));
       for (const item of content.items) {
         if (!("str" in item)) continue;
-        // Ignore rotated decorative watermarks. Keep rotated text if this is the page's reading orientation.
-        if (Math.abs(item.transform[1]) > Math.abs(item.transform[0]) * 0.45 && page.rotate === 0) continue;
+        // Some slide PDFs place isolated, angled watermark letters behind ordinary text.
+        if (hasBodyText && item.str.trim().length <= 2 && Math.abs(item.transform[1]) > Math.abs(item.transform[0]) * 0.45 && page.rotate === 0) continue;
         const nextY = item.transform[5];
-        if (y !== null && Math.abs(nextY-y) > Math.max(3,Math.abs(item.height)*0.55) && line) { lines.push(line.trim()); line=""; }
-        line += (line && !line.endsWith(" ") && !item.str.startsWith(" ") ? " " : "") + item.str;
-        y=nextY;
-        if (item.hasEOL) { lines.push(line.trim()); line=""; y=null; }
+        if (y !== null && Math.abs(nextY-y) > Math.max(3,Math.abs(item.height)*0.55) && line) { lines.push(line.trim()); line=""; right=null; }
+        const gap = right === null ? 0 : item.transform[4] - right;
+        const wordGap = item.dir === "rtl" || gap > Math.max(0.8, Math.abs(item.height) * 0.12);
+        line += (line && wordGap && !line.endsWith(" ") && !item.str.startsWith(" ") ? " " : "") + item.str;
+        y=nextY;right=item.transform[4]+item.width;
+        if (item.hasEOL) { lines.push(line.trim()); line=""; y=null; right=null; }
       }
       if (line.trim()) lines.push(line.trim());
       const text = lines.filter(Boolean).join("\n").trim();

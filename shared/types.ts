@@ -20,6 +20,6 @@ export type Answer = {
 };
 export type Workspace = {
   subject: Subject; documents: Material[]; questions: Question[]; topics: Topic[];
-  reviewed: number; totalPapers: number; hosted: boolean;
+  reviewed: number; totalPapers: number; hosted: boolean; revision: number;
 };
 export type QuestionDraft = Pick<Question, "page" | "label" | "text" | "topic" | "marks" | "reviewed">;

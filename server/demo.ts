@@ -14,6 +14,7 @@ const samples = [
   {year:2023,items:[["Object identity",4],["Encapsulation",7],["Polymorphism",5]]}
 ] as const;
 export function seedDemo(store: Store) {
+  return store.transaction(() => {
   const existing = store.one<{id:string}>("SELECT id FROM subjects WHERE demo=1");
   if (existing) return existing.id;
   const subject = store.createSubject("Object-Oriented System Design","OOSD",1);
@@ -26,4 +27,5 @@ export function seedDemo(store: Store) {
       Buffer.from(text),[{page:1,text}],true);
   }
   return subject.id;
+  });
 }
