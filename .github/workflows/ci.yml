@@ -1,0 +1,45 @@
+name: Verify Paper Atlas
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Type-check and build the web application
+        run: npm run build
+      - name: Exercise extraction, ranking, citations and the held-out evaluation
+        run: npm test
+      - name: Install Chromium for the browser checks
+        if: runner.os == 'Linux'
+        run: npx playwright install --with-deps chromium
+      - name: Verify desktop and mobile study workflows
+        if: runner.os == 'Linux'
+        run: npm run test:browser
+      - name: Package and launch the standalone Windows build
+        if: runner.os == 'Windows'
+        id: portable
+        run: node scripts/package-windows.mjs
+      - name: Save the Windows application
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Paper-Atlas-Windows-x64
+          path: ${{ steps.portable.outputs.directory }}
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 14
