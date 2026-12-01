@@ -31,3 +31,19 @@
   @media(max-width:510px){.breadcrumbs>span,.breadcrumbs>svg,.sample-badge svg{display:none}.coverage{width:27%;min-width:82px;padding-right:5px}.ring{width:66px;padding:5px;box-shadow:0 0 0 3px #e5efdf}.ring strong{font-size:21px}.ring strong small{font-size:9px}.ring span,.coverage>p{font-size:9px}.coverage>p{text-align:center}.focus-copy{max-width:71%;padding:18px 12px 18px 16px}.focus-copy h2{font-size:29px}.focus-copy p{font-size:12px}.focus-panel{min-height:189px}.eyebrow{font-size:9px}.focus-copy .btn{margin-top:12px}.metrics{gap:6px}.metric{padding:11px 9px;gap:7px}.metric>div{align-items:flex-start;font-size:10px;gap:4px}.metric svg{width:13px;height:14px}.metric strong{font-size:25px}.rank-row{grid-template-columns:minmax(0,1fr) 43px 53px 19px}.track{width:22px}.ordinal{min-width:21px;height:20px}.topic-name{gap:5px}.review-list article,.material-list article{padding:13px 11px;flex-wrap:wrap}.row-actions{margin-left:auto}.material-list .grow{flex-basis:calc(100% - 57px)}.review-list article{align-items:flex-start}.review-body{width:100%}.filters,.page-title{flex-wrap:wrap}.filters select{max-width:100%}.reader-meta{flex-wrap:wrap}.reader-meta .text-link{margin-left:auto}.search input{width:108px}.card-heading h2{font-size:15px}.answer-card .card-heading,.hosted,.ask-box>div{flex-wrap:wrap}.form-row.three{grid-template-columns:repeat(3,minmax(0,1fr))}.tabs button{font-size:12px;padding:5px 7px}}
   @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
 }
+
+@layer components {
+  .session-plan{background:var(--paper);border:1px solid var(--line);border-radius:10px;margin:0 0 18px}
+  .session-plan summary{display:flex;align-items:center;gap:9px;padding:14px 17px;color:var(--ink);cursor:pointer;list-style:none}
+  .session-plan summary::-webkit-details-marker{display:none}
+  .session-plan summary strong{font-size:14px}
+  .session-plan summary span{margin-left:auto;font-size:12px;color:var(--muted)}
+  .session-plan summary svg{color:var(--green)}
+  .session-plan[open] summary>svg:last-child{transform:rotate(180deg)}
+  .session-inner{padding:0 17px 15px}
+  .session-inner label{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:650}
+  .session-inner p{color:var(--muted);font-size:13px;line-height:1.6;margin:10px 0}
+  .session-inner ol{list-style:none;margin:0;padding:0}
+  .session-inner li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+  .session-inner li b{white-space:nowrap;font-size:12px}
+}

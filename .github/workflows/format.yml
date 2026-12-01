@@ -1,0 +1,25 @@
+name: Format the initial implementation
+on:
+  push:
+    branches: [feature/revision-workspace]
+    paths: [.github/workflows/format.yml]
+permissions:
+  contents: write
+jobs:
+  format:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npx --yes prettier@3.6.2 --print-width 100 --write "client/**/*.{ts,tsx,css}" "server/*.ts" "shared/*.ts" "tests/**/*.ts" "*.config.ts" index.html
+      - name: Record readable project source on the build branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- client server shared tests index.html vite.config.ts playwright.config.ts
+          if ! git diff --cached --quiet; then
+            git commit -m "Format application and test sources for review"
+            git push origin HEAD:feature/revision-workspace
+          fi

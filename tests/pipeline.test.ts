@@ -23,6 +23,10 @@ test("question extraction retains printed labels, physical pages, wrapped lines 
   assert.equal(q[0].text,"Define inheritance.");assert.equal(q[0].topic,"Inheritance");
   assert.ok(q.every(x=>x.reviewed===0));assert.match(q[1].text,/in an object-oriented system/);
 });
+test("numbered exam instructions apply explicit marks without becoming questions",()=>{
+  const [a,b,c]=extractQuestions([{page:1,text:"SECTION A\n1. Attempt all questions in brief. Each question carries 2 marks.\n(a) Define a class.\n(b) What is an object?\nSECTION B\n2. Attempt any three. 3 x 7 = 21\n(a) Explain inheritance."}]);
+  assert.deepEqual([a.label,b.label,c.label],["1(a)","1(b)","2(a)"]);assert.deepEqual([a.marks,b.marks,c.marks],[2,2,null]);
+});
 test("PDF.js preserves page numbers including scans and rejects malformed files",async()=>{
   const pages=await readPages(pdfFixture([["A private note on encapsulation."],[],["An example on the third page."]]),true);
   assert.deepEqual(pages.map(p=>p.page),[1,2,3]);assert.match(pages[0].text,/encapsulation/);assert.equal(pages[1].text,"");assert.match(pages[2].text,/third/);

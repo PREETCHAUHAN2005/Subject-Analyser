@@ -37,3 +37,14 @@ test("mobile: navigate by keyboard, switch views and read the overview without h
   await page.getByRole("button",{name:"Open navigation"}).click();await page.getByRole("navigation").getByRole("button",{name:"Source library"}).click();
   await expect(page.getByRole("heading",{name:"Source library"})).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
 });
+
+test("a revision session fits the selected budget and opens the question for its first topic",async({page})=>{
+  await page.goto("/#priorities");
+  await page.getByLabel("Subject workspace").selectOption({label:"OOSD · Sample"});
+  await page.getByRole("navigation").getByRole("button",{name:"Revision priorities"}).click();
+  const plan=page.locator("details").filter({hasText:"Plan a revision session"});
+  await plan.locator("summary").click();const time=plan.getByLabel("Time available");
+  await expect(time).toHaveValue("180");await time.selectOption("60");
+  const minutes=await plan.locator("li b").allTextContents();expect(minutes.reduce((sum,min)=>sum+parseInt(min),0)).toEqual(60);
+  await plan.getByRole("button").first().click();await expect(page.getByRole("heading",{name:"Revision answer"})).toBeVisible();
+});

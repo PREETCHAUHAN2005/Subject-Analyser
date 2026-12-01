@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SessionPlan } from "./session.tsx";
 import { ArrowRight, BookOpen, CheckCheck, ChevronRight, CircleHelp, ClipboardList, FileStack, Layers, Search } from "lucide-react";
 import type { Material, Question, Topic, Workspace } from "../shared/types.ts";
 import { Empty, FileIcon, PageTitle, TextLink } from "./components.tsx";
@@ -44,6 +45,6 @@ export function Priorities({w,onStudy,onSource,onView}:{w:Workspace}&Navigation)
   const [search,setSearch]=useState("");const topics=w.topics.filter(t=>t.name.toLowerCase().includes(search.toLowerCase()));
   return <><PageTitle title="Revision priorities">Ranked from reviewed questions in this subject’s past papers.</PageTitle>
     <div className="explain-strip"><CircleHelp size={20}/><p><b>How the score works</b> Paper coverage contributes 75 points. Average marks contribute up to 25, relative to the highest-mark topic. A topic counts once per paper. The score describes past papers.</p></div>
-    <section className="card"><div className="card-heading"><h2>Ranked topics <small>{w.topics.length}</small></h2><label className="search"><Search size={16}/><input aria-label="Filter topics" placeholder="Filter topics" value={search} onChange={e=>setSearch(e.target.value)}/></label></div>
+    <SessionPlan topics={w.topics} onStudy={onStudy}/><section className="card"><div className="card-heading"><h2>Ranked topics <small>{w.topics.length}</small></h2><label className="search"><Search size={16}/><input aria-label="Filter topics" placeholder="Filter topics" value={search} onChange={e=>setSearch(e.target.value)}/></label></div>
     {topics.length?<TopicRows topics={topics} onStudy={onStudy} onSource={onSource} details/>:<Empty title={search?"No matching topics":"No reviewed topics yet"} action={!search&&<button className="btn" onClick={()=>onView("review")}>Open question review</button>}>{search?"Try another topic name.":"Confirm a question from a past paper to calculate its priority."}</Empty>}</section></>;
 }

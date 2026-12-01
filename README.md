@@ -22,9 +22,9 @@ For the production build, run `npm run build` followed by `npm start`. Both mode
 3. Open **Study desk** and ask **What is object identity?** Select a citation to inspect the quoted passage. **Original PDF** opens the physical page in your browser’s PDF viewer.
 4. Import each past paper as **Past paper**. Supply its year when known. The same file can be renamed and uploaded again without changing counts.
 5. In **Question review**, check the page, marks and topic against the paper. Give variants of the same topic a common label. Confirm accurate entries, add missed questions, and discard extraction errors.
-6. Open **Revision priorities**, expand a topic to see its source questions, and choose **Study** to find evidence in the notes.
+6. Open **Revision priorities** and expand **Plan a revision session**. Choose 30 minutes, 1 hour, 2 hours or 3 hours. Your plan divides the available time among the leading topics and reserves a final closed-book recall block. Select a topic to study its question with citations.
 
-Text-layer PDFs and UTF-8 text files are supported, up to 20 MB and 300 physical pages per file. In a text file, a form-feed character starts a new page. The source library flags pages with little readable text. For scans or diagram-only pages, open the original and enter a transcription in **Edit extracted text**. Pasted corrections update the search index. Paper questions can be corrected separately in **Question review**.
+Text-layer PDFs and UTF-8 text files are supported, up to 20 MB and 300 physical pages per file. In a text file, a form-feed character starts a new page. The source library flags pages with little readable text. For scans or diagram-only pages, open the original and enter a transcription in **Edit extracted text**. Pasted corrections update the search index. Paper questions can be corrected separately in **Question review**. For AKTU-style sections, the extractor recognizes numbered subparts and explicit per-question marks. Ambiguous multiplication layouts remain for manual review.
 
 ## How the ranking works
 

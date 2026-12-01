@@ -29,7 +29,7 @@ const marker = /^\s*(?:(?:q(?:uestion)?\.?\s*)?(\d{1,3})(?:(?:\s*\.\s*)?\s*\(\s*
 const bareQ = /^\s*Q(?:uestion)?\s*\.?\s*(\d{1,3})\s+(?=\S)/i;
 const directive = /^(?:what|why|how|when|define|describe|explain|compare|discuss|differentiate|distinguish|calculate|compute|derive|list|illustrate|design|write|draw|outline|state|prove|evaluate|identify|show|find|construct|trace)\b/i;
 const tailMarks = /(?:[\[(]\s*(\d{1,2})(?:\s*(?:marks?|m))?\s*[\])]|(?:[-–—,:]\s*)?(\d{1,2})\s*marks?)\s*\.?\s*$/i;
-const paperNoise = /^(?:section\b|part\s+[a-z]\b|attempt\b|instructions?\b|time\s*[:=]|maximum marks\b|max\.?\s*marks\b|page\s+\d|OR$|total marks\b|all questions\b|answer any\b)/i;
+const paperNoise = /^(?:section\b|part\s+[a-z]\b|attempt\b|instructions?\b|time\s*[:=]|maximum marks\b|max\.?\s*marks\b|page\s+\d|OR$|total marks\b|all questions\b|each question\b|answer\s+(?:any|all|the following)\b)/i;
 function peelMarks(text: string) {
   const m = text.match(tailMarks);
   return { text: (m ? text.slice(0, m.index) : text).trim(), marks: m ? Number(m[1] ?? m[2]) : null };
@@ -39,17 +39,25 @@ export function extractQuestions(pages: Page[]): QuestionDraft[] {
   const result: QuestionDraft[] = [];
   let current: { page: number; label: string; text: string } | null = null;
   let parent = "";
+  let sectionMarks: number | null = null;
+  function instruction(line: string) {
+    if (!paperNoise.test(line)) return false;
+    if (/^(?:section\b|part\s+[a-z]\b)/i.test(line)) { sectionMarks=null;parent=""; }
+    const explicit=line.match(/\b(?:carry|carries|worth|of)\s+(\d{1,2})\s*marks?\s+each\b|\b(\d{1,2})\s*marks?\s+each\b|\beach\s+question\s+(?:carries|is\s+worth)\s+(\d{1,2})\s*marks?\b/i);
+    if(explicit)sectionMarks=Number(explicit[1]??explicit[2]??explicit[3]);
+    return true;
+  }
   function flush() {
     if (!current) return;
     const clean = peelMarks(current.text);
-    if (clean.text.length >= 5) result.push({ ...current, ...clean, topic: suggestTopic(clean.text), reviewed: 0 });
+    if (clean.text.length >= 5) result.push({ ...current, ...clean, marks: clean.marks ?? sectionMarks, topic: suggestTopic(clean.text), reviewed: 0 });
     current = null;
   }
   for (const { page, text } of pages) {
     for (const raw of text.split(/\r?\n/)) {
       const line = raw.trim();
       if (!line || /^\d{1,3}$/.test(line)) continue;
-      if (paperNoise.test(line)) { flush(); continue; }
+      if (paperNoise.test(line)) { flush(); instruction(line); continue; }
       const m = line.match(marker);
       const q = !m && line.match(bareQ);
       if (m || q) {
@@ -57,7 +65,9 @@ export function extractQuestions(pages: Page[]): QuestionDraft[] {
         const match = (m || q) as RegExpMatchArray;
         if (match[1]) parent = match[1];
         const sub = m && (m[2] || m[3] || m[4] || m[5]);
-        current = { page, label: (parent || "") + (sub ? "(" + sub + ")" : ""), text: line.slice(match[0].length).trim() };
+        const body=line.slice(match[0].length).trim();
+        if (instruction(body)) continue;
+        current = { page, label: (parent || "") + (sub ? "(" + sub + ")" : ""), text: body };
       } else if ((directive.test(line) || line.endsWith("?")) && (!current || /[?.!]\s*$/.test(current.text) || tailMarks.test(current.text))) {
         flush(); current = { page, label: "", text: line };
       } else if (current) {
@@ -108,7 +118,7 @@ export function selectQuotes(query: string, text: string): string[] {
   const terms = tokens(query);
   if (!terms.length) return [];
   const norm = (s: string) => new Set(tokens(s));
-  const hits = (s: string) => terms.filter(t => norm(s).has(t)).length;
+  const hits = (s: string) => { const words = norm(s); return terms.filter(t => words.has(t)).length; };
   const sentences = text.match(/[^.!?]+(?:[.!?]+(?=\s|$)|$)/g)?.map(s => s.trim()).filter(Boolean) ?? [text];
   const minimum = Math.max(1, Math.ceil(terms.length * 0.60));
   return sentences.filter(s => s.length >= 22 && hits(s) >= minimum)
