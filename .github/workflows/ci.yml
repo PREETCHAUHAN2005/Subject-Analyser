@@ -1,6 +1,7 @@
 name: Verify Paper Atlas
 on:
   push:
+    branches: [main]
   pull_request:
 permissions:
   contents: read
@@ -29,3 +30,16 @@ jobs:
       - name: Verify desktop and mobile study workflows
         if: runner.os == 'Linux'
         run: npm run test:browser
+      - name: Package and launch the standalone Windows build
+        if: runner.os == 'Windows'
+        id: portable
+        run: node scripts/package-windows.mjs
+      - name: Save the Windows application
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Paper-Atlas-Windows-x64
+          path: ${{ steps.portable.outputs.directory }}
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 14

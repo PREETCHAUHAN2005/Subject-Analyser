@@ -2,7 +2,11 @@
 
 Paper Atlas turns one subject’s past papers and course notes into a revision plan. Review extracted questions, see which topics recur, and open the page behind each answer. The application runs on your computer. It needs Node.js and a browser. The default study workflow works without an API key or a GPU.
 
-## Run on Windows, macOS or Linux
+## Open the Windows application
+
+The **Verify Paper Atlas** build produces **Paper-Atlas-Windows-x64** as a downloadable artifact with Node.js included. Extract the complete ZIP, double-click **Start-Paper-Atlas.cmd** and open the local address printed in its window. A fresh installation opens the sample OOSD workspace. Your own files are saved under `%LOCALAPPDATA%\PaperAtlas`. The download is available under **Artifacts** on successful [build runs](https://github.com/PREETCHAUHAN2005/Subject-Analyser/actions/workflows/ci.yml).
+
+## Run from source on Windows, macOS or Linux
 
 Install **Node.js 24.12 or a later 24.x release**, then run these commands in the project directory.
 
