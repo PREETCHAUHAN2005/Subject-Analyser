@@ -13,25 +13,38 @@ const host = process.env.HOST || "127.0.0.1";
 const store = new Store(resolve(process.env.DATA_DIR || "data"));
 store.pruneUploads();
 seedDemo(store);
-const app = makeApp(store,process.env.OPENROUTER_API_KEY);
+const app = makeApp(store, process.env.OPENROUTER_API_KEY);
 const server = createServer(app);
 let vite: ViteDevServer | undefined;
 if (process.argv.includes("--production")) {
   const dist = resolve("dist");
-  if (!existsSync(resolve(dist,"index.html"))) throw new Error("Run npm run build before npm start.");
+  if (!existsSync(resolve(dist, "index.html")))
+    throw new Error("Run npm run build before npm start.");
   app.use(express.static(dist));
-  app.get("/{*path}",(_req,res) => res.sendFile(resolve(dist,"index.html")));
+  app.get("/{*path}", (_req, res) => res.sendFile(resolve(dist, "index.html")));
 } else {
   const { createServer: createViteServer } = await import("vite");
-  vite = await createViteServer({server:{middlewareMode:true,hmr:{server}},appType:"spa"});
+  vite = await createViteServer({
+    server: { middlewareMode: true, hmr: { server } },
+    appType: "spa",
+  });
   app.use(vite.middlewares);
 }
-server.listen(port,host,() => {
-  const address=server.address();
-  console.log("Paper Atlas is ready at http://" + host + ":" + (typeof address==="object"&&address ? address.port : port));
+server.listen(port, host, () => {
+  const address = server.address();
+  console.log(
+    "Paper Atlas is ready at http://" +
+      host +
+      ":" +
+      (typeof address === "object" && address ? address.port : port),
+  );
 });
 async function close() {
   await vite?.close();
-  server.close(() => { store.db.close();process.exit(0); });
+  server.close(() => {
+    store.db.close();
+    process.exit(0);
+  });
 }
-process.once("SIGINT",close);process.once("SIGTERM",close);
+process.once("SIGINT", close);
+process.once("SIGTERM", close);
